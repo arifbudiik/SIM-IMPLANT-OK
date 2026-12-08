@@ -155,18 +155,33 @@ export default function App() {
     setTimeout(() => setToast(null), 3800);
   };
 
-  const requestBrowserNotif = () => {
-    if (!('Notification' in window)) {
-      showToast('Browser ini belum mendukung notifikasi sistem.', 'warning');
+  const requestBrowserNotif = async () => {
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      showToast('Browser ini belum mendukung push notification.', 'warning');
       return;
     }
-    Notification.requestPermission().then((perm) => {
-      if (perm === 'granted') {
-        showToast('Notifikasi stok menipis aktif di perangkat ini.');
-      } else {
-        showToast('Izin notifikasi ditolak browser.', 'warning');
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        showToast('Izin notifikasi ditolak.', 'warning');
+        return;
       }
-    });
+      const reg = await navigator.serviceWorker.register('/sw.js');
+      const token = await getToken(messaging, {
+        vapidKey: 'BBdFj8B-bnsgOsXlCZyhT5AFarrTgyBGyHI2BEDbToQwU-Las039xtMRehOsqGb1zHeAzeshwBX6dP6xS1YuMmg',
+        serviceWorkerRegistration: reg
+      });
+      if (token) {
+        await setDoc(doc(db, 'fcm_tokens', token), {
+          token,
+          updatedAt: serverTimestamp()
+        });
+        showToast('Push notification aktif! HP ini akan menerima alert stok menipis.');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Gagal mengaktifkan push notif: ' + err.message, 'warning');
+    }
   };
 
   const triggerLowStockAlert = (lowItems) => {
