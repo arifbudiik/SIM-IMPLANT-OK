@@ -2,12 +2,13 @@ import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "ISI_API_KEY_KAMU",
-  authDomain: "ISI_AUTH_DOMAIN_KAMU",
-  projectId: "ISI_PROJECT_ID_KAMU",
-  storageBucket: "ISI_STORAGE_BUCKET_KAMU",
-  messagingSenderId: "ISI_MESSAGING_SENDER_ID_KAMU",
-  appId: "ISI_APP_ID_KAMU"
+  apiKey: "AIzaSyAcvH_T4TrqRMpC0Xs2QIBPHtBnchx51R4",
+  authDomain: "sim-implant-ok-23301.firebaseapp.com",
+  projectId: "sim-implant-ok-23301",
+  storageBucket: "sim-implant-ok-23301.firebasestorage.app",
+  messagingSenderId: "1020501009693",
+  appId: "1:1020501009693:web:50eb6dbb0f8638c879adf4",
+  measurementId: "G-DQTX2V686C"
 };
 
 const app = initializeApp(firebaseConfig);
