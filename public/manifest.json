@@ -1,8 +1,11 @@
 {
   "name": "SIM-IMPLAN OK",
-  "short_name": "SIM-IMPLAN",
+  "short_name": "SIM-IMPLAN OK",
+  "description": "Sistem Informasi Manajemen Implan Kamar Operasi",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f8fafc",
   "theme_color": "#0f766e"
 }
