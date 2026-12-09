@@ -49,7 +49,6 @@ const BIDANG_LIST = [
   'Lainnya'
 ];
 
-// Helper status Expired Date
 const getEdStatus = (edDate) => {
   if (!edDate) return { status: 'none', label: 'Tanpa ED', days: null };
   const today = new Date();
@@ -70,17 +69,14 @@ export default function App() {
   const [reportSubTab, setReportSubTab] = useState('pemakaian');
   const [toast, setToast] = useState(null);
 
-  // Filter Stok
   const [searchTerm, setSearchTerm] = useState('');
   const [quickFilter, setQuickFilter] = useState('Semua');
   const [filterBidang, setFilterBidang] = useState('Semua');
 
-  // Keranjang Pemakaian (Cart)
   const [cart, setCart] = useState([]);
   const [cartSearch, setCartSearch] = useState('');
   const [showCartDropdown, setShowCartDropdown] = useState(false);
 
-  // Form Pasien
   const [usageForm, setUsageForm] = useState(() => ({
     tanggal: new Date().toISOString().split('T')[0],
     namaPasien: '',
@@ -91,7 +87,6 @@ export default function App() {
     perawatOK: localStorage.getItem('sim_implan_last_nurse') || ''
   }));
 
-  // Filter Laporan
   const [repStartDate, setRepStartDate] = useState(() => {
     const d = new Date();
     d.setDate(1);
@@ -103,7 +98,6 @@ export default function App() {
   const [repVendor, setRepVendor] = useState('Semua');
   const [selectedPrintPatient, setSelectedPrintPatient] = useState(null);
 
-  // Modal Tambah/Edit Implan & Restock
   const [showImplantModal, setShowImplantModal] = useState(false);
   const [editingImplant, setEditingImplant] = useState(null);
   const [implantForm, setImplantForm] = useState({
@@ -126,7 +120,6 @@ export default function App() {
   const [restockEd, setRestockEd] = useState('');
   const [restockNote, setRestockNote] = useState('');
 
-  // Real-time Firestore Listeners
   useEffect(() => {
     const qImplants = query(collection(db, 'implants'), orderBy('nama', 'asc'));
     const unsubImplants = onSnapshot(
@@ -157,7 +150,6 @@ export default function App() {
     setTimeout(() => setToast(null), 3800);
   };
 
-  // Aktifkan Push Notification (FCM)
   const requestBrowserNotif = async () => {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       showToast('Browser ini belum mendukung push notification.', 'warning');
@@ -187,7 +179,6 @@ export default function App() {
     }
   };
 
-  // Kirim Push Notification via Vercel API
   const triggerLowStockAlert = async (lowItems) => {
     if (lowItems.length === 0) return;
     const names = lowItems.map((i) => `${i.nama} (sisa ${i.stok})`).join(', ');
@@ -205,7 +196,6 @@ export default function App() {
     }
   };
 
-  // Computed Stats
   const lowStockImplants = useMemo(
     () => implants.filter((item) => item.stok <= item.minStok),
     [implants]
@@ -294,7 +284,6 @@ export default function App() {
     });
   }, [implants, repBidang, repKepemilikan, repVendor]);
 
-  // Cart Handlers
   const addToCart = (imp) => {
     if (imp.stok <= 0) {
       showToast(`Stok ${imp.nama} sedang habis.`, 'warning');
@@ -341,7 +330,6 @@ export default function App() {
 
   const totalCartQty = useMemo(() => cart.reduce((sum, c) => sum + c.qty, 0), [cart]);
 
-  // Master Implan CRUD
   const openAddImplant = () => {
     setEditingImplant(null);
     setImplantForm({
@@ -418,7 +406,6 @@ export default function App() {
     }
   };
 
-  // Restock Handler
   const handleRestockSubmit = async (e) => {
     e.preventDefault();
     if (!restockModal || Number(restockQty) <= 0) return;
@@ -455,7 +442,6 @@ export default function App() {
     }
   };
 
-  // Submit Pemakaian dari Keranjang
   const handleUsageSubmit = async (e) => {
     e.preventDefault();
     if (cart.length === 0) {
@@ -534,7 +520,6 @@ export default function App() {
     }
   };
 
-  // Salin Format WA
   const copyLowStockWA = () => {
     if (lowStockImplants.length === 0 && nearEdImplants.length === 0) return;
     let text = `*LAPORAN STOK IMPLAN OK*\nTanggal: ${new Date().toLocaleDateString('id-ID')}\n\n`;
@@ -570,7 +555,6 @@ export default function App() {
     showToast('Daftar order & ED disalin! Tinggal tempel ke WhatsApp.');
   };
 
-  // Export CSV
   const exportCSV = () => {
     let csvContent = 'data:text/csv;charset=utf-8,';
     if (reportSubTab === 'sisa') {
@@ -621,7 +605,6 @@ export default function App() {
         }
       `}</style>
 
-      {/* Toast */}
       {toast && (
         <div
           className={`no-print fixed top-20 right-4 left-4 md:left-auto md:w-auto z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-sm font-medium border backdrop-blur-md ${
@@ -639,7 +622,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Header Glassmorphism */}
       <header className="no-print bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -656,7 +638,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Desktop Tabs */}
           <nav className="hidden md:flex items-center bg-slate-100/80 p-1 rounded-xl gap-1">
             {[
               { id: 'stok', label: 'Stok Implan', icon: Package },
@@ -713,7 +694,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-2">
@@ -722,7 +702,6 @@ export default function App() {
           </div>
         ) : (
           <>
-            {/* Alert Banner */}
             {(lowStockImplants.length > 0 || nearEdImplants.length > 0) && (
               <div className="bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
                 <div className="flex items-start gap-3">
@@ -751,10 +730,8 @@ export default function App() {
               </div>
             )}
 
-            {/* ==================== TAB 1: STOK IMPLAN ==================== */}
             {activeTab === 'stok' && (
               <div className="space-y-5">
-                {/* KPI Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                   <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
                     <div className="bg-teal-50 text-teal-600 p-2.5 rounded-xl shrink-0">
@@ -794,7 +771,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Search & Quick Filter Pills */}
                 <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <div className="relative flex-1">
@@ -819,7 +795,6 @@ export default function App() {
                     </select>
                   </div>
 
-                  {/* Horizontal Scrollable Chips */}
                   <div className="flex items-center gap-2 overflow-x-auto pb-1">
                     {[
                       { id: 'Semua', label: `Semua (${implants.length})` },
@@ -847,7 +822,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* MOBILE VIEW: Card List */}
                 <div className="grid grid-cols-1 gap-3 md:hidden">
                   {filteredImplants.length === 0 ? (
                     <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">
@@ -918,7 +892,6 @@ export default function App() {
                             </div>
                           </div>
 
-                          {/* Mini Progress Bar */}
                           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
@@ -928,7 +901,6 @@ export default function App() {
                             />
                           </div>
 
-                          {/* Action Buttons */}
                           <div className="flex items-center gap-2 pt-1">
                             <button
                               onClick={() => addToCart(item)}
@@ -970,7 +942,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* DESKTOP VIEW: Clean Table */}
                 <div className="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
@@ -1108,7 +1079,6 @@ export default function App() {
               </div>
             )}
 
-            {/* ==================== TAB 2: KERANJANG PEMAKAIAN ==================== */}
             {activeTab === 'pemakaian' && (
               <div className="max-w-4xl mx-auto space-y-5">
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
@@ -1325,7 +1295,6 @@ export default function App() {
               </div>
             )}
 
-            {/* ==================== TAB 3: LAPORAN & CETAK ==================== */}
             {activeTab === 'laporan' && (
               <div className="space-y-4">
                 <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1376,7 +1345,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Filter Laporan */}
                 <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   {reportSubTab === 'pemakaian' && (
                     <>
@@ -1548,7 +1516,6 @@ export default function App() {
         )}
       </main>
 
-      {/* FLOATING CART BAR */}
       {activeTab === 'stok' && totalCartQty > 0 && (
         <div className="no-print fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-40">
           <button
@@ -1571,7 +1538,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MOBILE BOTTOM NAVIGATION */}
       <nav className="no-print md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/85 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5">
         <div className="grid grid-cols-3 gap-1">
           {[
@@ -1607,7 +1573,6 @@ export default function App() {
         </div>
       </nav>
 
-      {/* ==================== AREA CETAK A4 ==================== */}
       <div className="hidden print-only bg-white text-black p-2">
         <div className="border-b-2 border-black pb-3 mb-4 text-center">
           <h2 className="text-lg font-bold uppercase">INSTALASI BEDAH SENTRAL (IBS)</h2>
@@ -1787,7 +1752,6 @@ export default function App() {
         )}
       </div>
 
-      {/* MODAL TAMBAH / EDIT IMPLAN */}
       {showImplantModal && (
         <div className="no-print fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -1957,7 +1921,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL RESTOCK */}
       {restockModal && (
         <div className="no-print fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
